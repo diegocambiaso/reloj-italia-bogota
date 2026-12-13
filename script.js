@@ -16,6 +16,8 @@
     }
   };
 
+  const THEME_STORAGE_KEY = 'reloj-italia-bogota-theme';
+
   let use12Hour = false;
   let direction = 'italy-to-bogota';
 
@@ -47,7 +49,9 @@
     converterDiffNote: document.getElementById('converter-diff-note'),
 
     btnSwap: document.getElementById('btn-swap'),
-    btnNow: document.getElementById('btn-now')
+    btnNow: document.getElementById('btn-now'),
+    btnTheme: document.getElementById('btn-theme'),
+    themeLabel: document.getElementById('theme-label')
   };
 
   function pad2(num) {
@@ -317,6 +321,34 @@
     }, msUntilNextSecond);
   }
 
+  function getSavedTheme() {
+    try {
+      return localStorage.getItem(THEME_STORAGE_KEY) === 'dark' ? 'dark' : 'light';
+    } catch (_) {
+      return 'light';
+    }
+  }
+
+  function saveTheme(theme) {
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, theme);
+    } catch (_) {}
+  }
+
+  function applyTheme(theme) {
+    const isDark = theme === 'dark';
+    document.documentElement.dataset.theme = isDark ? 'dark' : 'light';
+    if (els.btnTheme) {
+      const label = isDark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro';
+      els.btnTheme.setAttribute('aria-pressed', String(isDark));
+      els.btnTheme.setAttribute('aria-label', label);
+      els.btnTheme.setAttribute('title', label);
+    }
+    if (els.themeLabel) {
+      els.themeLabel.textContent = isDark ? 'Modo claro' : 'Modo oscuro';
+    }
+  }
+
   function bindEvents() {
     els.formatButtons.forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -342,12 +374,21 @@
     });
 
     els.btnNow.addEventListener('click', setConverterToNow);
+    if (els.btnTheme) {
+      els.btnTheme.addEventListener('click', () => {
+        const isDark = document.documentElement.dataset.theme === 'dark';
+        const nextTheme = isDark ? 'light' : 'dark';
+        applyTheme(nextTheme);
+        saveTheme(nextTheme);
+      });
+    }
     els.converterTime.addEventListener('input', updateConverter);
     els.converterTime.addEventListener('change', updateConverter);
     els.converterDate.addEventListener('input', updateConverter);
     els.converterDate.addEventListener('change', updateConverter);
   }
 
+  applyTheme(getSavedTheme());
   updateDirectionLabels();
   setConverterToNow();
   bindEvents();
